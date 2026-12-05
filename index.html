@@ -44,9 +44,9 @@ h2{margin:0 0 6px;font-size:36px;line-height:1.05;text-align:center;color:#d6282
 label.l{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 input#name{width:100%;font:600 18px "Baloo 2",sans-serif;padding:8px 12px;border-radius:12px;border:3px solid #cfe8c9;outline:none;color:var(--ink)}
 input#name:focus{border-color:#2f7a3d}
-.sw{display:flex;flex-wrap:wrap;gap:8px}
-.sw button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #cfe8c9;cursor:pointer}
-.sw button.sel{box-shadow:0 0 0 4px #10301a}
+.tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;line-height:1.15}
+.tiers i{display:block;height:24px;border-radius:12px;margin-bottom:3px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.td{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;height:44px;border-radius:12px;border:3px solid #cfe8c9;background:#fff;font:700 16px "Baloo 2",sans-serif;color:var(--ink);cursor:pointer}
 .seg button.sel{background:#2f7a3d;border-color:#2f7a3d;color:#fff}
@@ -105,8 +105,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ff006e;outline-offse
   <p class="hint" style="margin-top:6px">Wer am längsten ist, trägt die Krone.</p>
   <label class="l" for="name">Name deiner Schlange</label>
   <input id="name" maxlength="14" placeholder="z. B. Zischi" autocomplete="off">
-  <label class="l">Farbe</label>
-  <div class="sw" id="sw"></div>
+  <label class="l">Die Farbe zeigt, wie lang eine Schlange ist</label>
+  <div class="tiers" id="tiers"></div>
   <label class="l">Schwierigkeit</label>
   <div class="seg" id="diff">
    <button data-d="leicht">Leicht</button><button data-d="mittel" class="sel">Mittel</button><button data-d="schwer">Schwer</button>
@@ -148,7 +148,8 @@ function resize(){DPR=Math.max(1.25,Math.min(2.5,window.devicePixelRatio||1));W=
 addEventListener('resize',resize);resize();
 
 const R=2900,TAU=Math.PI*2,FOODN=2300,START=20;
-const COLORS=[['#ff5a5f','#ffd166'],['#4cc9f0','#ffffff'],['#ffbe0b','#fb5607'],['#9b5de5','#f15bb5'],['#06d6a0','#118ab2'],['#ff006e','#ffbe0b'],['#3a86ff','#caf0f8'],['#f4a261','#6d3b1f']];
+const TIERS=[{min:0,name:'Grün',col:['#2ec27e','#d8f878']},{min:50,name:'Blau',col:['#3a86ff','#caf0f8']},{min:100,name:'Lila',col:['#9b5de5','#f7b2e6']},{min:200,name:'Rot',col:['#e63946','#ffb703']},{min:400,name:'Gold',col:['#ffc300','#fff6c2']}];
+const tierOf=m=>{let i=0;while(i<TIERS.length-1&&m>=TIERS[i+1].min)i++;return i};
 const FC=['#ff4d6d','#ffd60a','#4cc9f0','#c77dff','#ff9f1c','#80ed99','#ffffff'];
 const NAMES=['Kringel','Nudel','Würmchen','Sausewind','Blitz','Knoten','Spaghetti','Lakritz','Turbo','Wusel','Brummi','Flitzi','Schnörkel','Zickzack','Gummi','Brezel','Schlängli','Tornado'];
 const DIFF={leicht:{n:11,smart:.35,speed:.88,m:[15,60]},mittel:{n:17,smart:.7,speed:1,m:[20,140]},schwer:{n:24,smart:1,speed:1.08,m:[30,260]}};
@@ -182,9 +183,9 @@ const WL=[
   dots(t,sr,18,['#6b4038','#3a211c'],2,5);dots(t,sr,6,['#ffb703'],1.5,2.5)}}
 ];
 let world=0;
-let snakes=[],foods=[],respawn=[],player=null,state='menu',diff='mittel',pcol=0,kills=0,best=0,paused=false,muted=false;
+let snakes=[],foods=[],respawn=[],player=null,state='menu',diff='mittel',kills=0,best=0,paused=false,muted=false;
 const cam={x:0,y:0,z:1};
-try{best=+localStorage.getItem('sj-best')||0;pcol=+localStorage.getItem('sj-col')||0;$('name').value=localStorage.getItem('sj-name')||'';diff=localStorage.getItem('sj-diff')||'mittel';muted=localStorage.getItem('sj-mute')==='1';world=+localStorage.getItem('sj-world')||0}catch(e){}
+try{best=+localStorage.getItem('sj-best')||0;$('name').value=localStorage.getItem('sj-name')||'';diff=localStorage.getItem('sj-diff')||'mittel';muted=localStorage.getItem('sj-mute')==='1';world=+localStorage.getItem('sj-world')||0}catch(e){}
 if(!WL[world])world=0;
 if(!DIFF[diff])diff='mittel';
 
@@ -248,7 +249,7 @@ function mkSnake(x,y,col,name,isP,mass){
  return s;
 }
 function freeSpot(){let best=null,bd=-1;for(let k=0;k<25;k++){const [x,y]=randIn(R-250);let d=1e9;for(const o of snakes)for(let i=0;i<o.segs.length;i+=4){const q=o.segs[i];d=Math.min(d,Math.hypot(q.x-x,q.y-y))}if(player&&player.alive)d=Math.min(d,Math.hypot(player.x-x,player.y-y)*.6);if(d>bd){bd=d;best=[x,y]}}return best}
-function addAI(){const cfg=DIFF[diff],used=new Set(snakes.map(s=>s.name));const pool=NAMES.filter(n=>!used.has(n));const [x,y]=freeSpot();snakes.push(mkSnake(x,y,COLORS[Math.random()*COLORS.length|0],pool[Math.random()*pool.length|0]||'Schlängli',false,START))}
+function addAI(){const cfg=DIFF[diff],used=new Set(snakes.map(s=>s.name));const pool=NAMES.filter(n=>!used.has(n));const [x,y]=freeSpot();snakes.push(mkSnake(x,y,TIERS[0].col,pool[Math.random()*pool.length|0]||'Schlängli',false,START))}
 function fillWorld(){while(foods.length<FOODN){const [x,y]=randIn(R-30);addFood(x,y,rnd(1,2.2))}pus=[];while(pus.length<PUN)addPU()}
 
 /* ---------- Ton ---------- */
@@ -259,6 +260,7 @@ function setSoundIcon(){$('wave').style.display=muted?'none':'';$('bSound').styl
 
 /* ---------- Spiellogik ---------- */
 function step(s,dt){
+ const ti=tierOf(s.mass);if(ti!==s.tier){if(s.p&&s.tier!==undefined&&ti>s.tier){say("Super! Deine Schlange ist jetzt "+TIERS[ti].name.toLowerCase()+" – ab Länge "+TIERS[ti].min+".");[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.14,"triangle",.06),i*80))}s.tier=ti;s.col=TIERS[ti].col}
  const r=rad(s),sp=r*.5,tr=(4.4-r*.08)*dt;
  const d=((s.ta-s.a)%TAU+TAU*1.5)%TAU-Math.PI;
  s.a+=Math.max(-tr,Math.min(tr,d));
@@ -340,11 +342,11 @@ let msgT=0;function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;ms
 function setPause(p){paused=p;$('pause').hidden=!p;mouseBoost=btnBoost=false}
 function start(){
  const nm=$('name').value.trim()||'Du';
- try{localStorage.setItem('sj-name',$('name').value.trim());localStorage.setItem('sj-col',pcol);localStorage.setItem('sj-diff',diff)}catch(e){}
+ try{localStorage.setItem('sj-name',$('name').value.trim());localStorage.setItem('sj-diff',diff)}catch(e){}
  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state==='suspended')AC.resume();
  snakes=[];player=null;respawn=[];
  const n=DIFF[diff].n;while(snakes.length>n)snakes.pop();while(snakes.length<n)addAI();
- const [x,y]=freeSpot();player=mkSnake(x,y,COLORS[pcol],nm,true,START);player.shield=2.5;snakes.push(player);
+ const [x,y]=freeSpot();player=mkSnake(x,y,TIERS[0].col,nm,true,START);player.shield=2.5;snakes.push(player);
  kills=0;state='play';paused=false;
  ['menu','over','pause'].forEach(i=>$(i).hidden=true);['score','board','mini','tools'].forEach(i=>$(i).hidden=false);
  leader=null;resize();say('Sammle Beeren und Sonder-Kugeln! Am Anfang bist du kurz unverwundbar.');
@@ -362,9 +364,8 @@ $('start').onclick=start;$('again').onclick=start;$('toMenu').onclick=toMenu;
 $('resume').onclick=()=>setPause(false);$('quit').onclick=()=>{setPause(false);toMenu()};
 $('bPause').onclick=()=>setPause(true);
 $('bSound').onclick=()=>{muted=!muted;setSoundIcon();try{localStorage.setItem('sj-mute',muted?'1':'0')}catch(e){}};
-const sw=$('sw');sw.innerHTML=COLORS.map((c,i)=>`<button aria-label="Farbe ${i+1}" data-i="${i}" style="background:linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)"></button>`).join('');
-function markSel(){[...sw.children].forEach((b,i)=>b.classList.toggle('sel',i===pcol));[...$('diff').children].forEach(b=>b.classList.toggle('sel',b.dataset.d===diff))}
-sw.onclick=e=>{const b=e.target.closest('button');if(b){pcol=+b.dataset.i;markSel()}};
+$('tiers').innerHTML=TIERS.map((t,i)=>`<div><i style="background:repeating-linear-gradient(90deg,${t.col[0]} 0 14px,${t.col[1]} 14px 20px)"></i><b>${t.name}</b><br>${i<TIERS.length-1?t.min+'–'+(TIERS[i+1].min-1):'ab '+t.min}</div>`).join('');
+function markSel(){[...$('diff').children].forEach(b=>b.classList.toggle('sel',b.dataset.d===diff))}
 $('diff').onclick=e=>{const b=e.target.closest('button');if(b){diff=b.dataset.d;markSel()}};
 markSel();setSoundIcon();$('mBest').textContent=best;
 
@@ -395,6 +396,7 @@ function drawSnake(s){
   ctx.strokeStyle='#fff3a3';ctx.lineWidth=2.5;for(let k=0;k<3;k++){const q=g[Math.min(n-1,3+k*3)],o=rnd(-r,r);ctx.beginPath();ctx.moveTo(q.x+o,q.y-o);ctx.lineTo(q.x+o-Math.cos(s.a)*r*1.5,q.y-o-Math.sin(s.a)*r*1.5);ctx.stroke()}}
  else if(s.boosting){ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,r*1.45,0,TAU);ctx.stroke()}
  ctx.drawImage(s0,s.x-r*1.1,s.y-r*1.1,r*2.2,r*2.2);
+ if(s.p){ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(s.x,s.y,r*1.1+2.5,0,TAU);ctx.stroke()}
  const ca=Math.cos(s.a),sa=Math.sin(s.a),la=Math.cos(s.ta),lb=Math.sin(s.ta);
  for(const side of[-1,1]){const ex=s.x+ca*r*.35-sa*r*.5*side,ey=s.y+sa*r*.35+ca*r*.5*side;
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,ey,r*.42,0,TAU);ctx.fill();
@@ -436,8 +438,8 @@ function drawFx(){if(!player||!player.alive){fxEl.innerHTML='';return}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function drawBoard(){
  const list=snakes.slice().sort((a,b)=>b.mass-a.mass),top=list.slice(0,5);
- let h='<b>Die Längsten</b>'+top.map((s,i)=>`<div class="${s.p?'me':''}"><span>${i?i+1+'.':CROWN} ${esc(s.name)}</span><span>${Math.floor(s.mass)}</span></div>`).join('');
- if(player&&player.alive&&!top.includes(player))h+=`<div class="me"><span>${list.indexOf(player)+1}. ${esc(player.name)}</span><span>${Math.floor(player.mass)}</span></div>`;
+ let h='<b>Die Längsten</b>'+top.map((s,i)=>`<div class="${s.p?'me':''}"><span>${i?i+1+'.':CROWN} <i class="td" style="background:${s.col[0]}"></i>${esc(s.name)}</span><span>${Math.floor(s.mass)}</span></div>`).join('');
+ if(player&&player.alive&&!top.includes(player))h+=`<div class="me"><span>${list.indexOf(player)+1}. <i class="td" style="background:${player.col[0]}"></i>${esc(player.name)}</span><span>${Math.floor(player.mass)}</span></div>`;
  $('board').innerHTML=h;
  if(player){$('sLen').textContent=Math.floor(player.mass);$('sKill').textContent=kills}
 }
