@@ -114,7 +114,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ff006e;outline-offse
    <li><span class="dot" style="background:conic-gradient(#ffc300 0 25%,#2fa8e0 0 50%,#ff4d6d 0 75%,#9b5de5 0)"></span>Sammle Sonder-Kugeln für Spezialkräfte:</li>
   </ul>
   <div class="pul" id="pul"></div>
-  <p class="hint" style="margin-top:6px">Wer am längsten ist, trägt die Krone.</p>
+  <p class="hint" style="margin-top:6px">Wer am längsten ist, trägt die Krone. Deine Schlange hat einen gelb leuchtenden Rahmen, Gegner einen roten.</p>
   <label class="l" for="name">Name deiner Schlange</label>
   <input id="name" maxlength="14" placeholder="z. B. Zischi" autocomplete="off">
   <label class="l">Die Farbe zeigt, wie lang eine Schlange ist</label>
@@ -567,6 +567,10 @@ function drawSnake(s){
  if(s.shield>0&&((s.shield*8)|0)%2)ctx.globalAlpha=.45;
  ctx.fillStyle='rgba(0,45,10,.25)';ctx.beginPath();
  for(let i=n-1;i>=0;i--){const q=g[i],rr=r*tap(i);ctx.moveTo(q.x+3+rr,q.y+6);ctx.arc(q.x+3,q.y+6,rr,0,TAU)}ctx.fill();
+ /* Rahmen: eigene Schlange gelb-weiß leuchtend, Gegner rot */
+ const frame=(w,c)=>{ctx.fillStyle=c;ctx.beginPath();for(let i=n-1;i>=1;i--){const q=g[i],rr=r*tap(i)+w;ctx.moveTo(q.x+rr,q.y);ctx.arc(q.x,q.y,rr,0,TAU)}ctx.moveTo(s.x+r*1.1+w,s.y);ctx.arc(s.x,s.y,r*1.1+w,0,TAU);ctx.fill()};
+ if(s.p){const ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.3+.15*Math.sin(performance.now()/180));frame(10,'#fff6a0');ctx.globalAlpha=ga;frame(5,'#ffffff');frame(3,'#ffd60a')}
+ else frame(2.5,'#e02424');
  const s0=ballSpr(s.col[0]),s1=ballSpr(s.col[1]);
  for(let i=n-1;i>=1;i--){const q=g[i],rr=r*tap(i);ctx.drawImage(((i>>2)&1)?s1:s0,q.x-rr,q.y-rr,rr*2,rr*2)}
  const pulse=1+Math.sin(performance.now()/120)*.06;
