@@ -437,7 +437,7 @@ function step(s,dt){
  for(let i=foods.length-1;i>=0;i--){const f=foods[i],dx=f.x-s.x,dy=f.y-s.y;if(dx>er||dx<-er||dy>er||dy<-er)continue;const dd=Math.hypot(dx,dy);
   if(dd<r+f.r){s.mass+=f.v*mul;foods[i]=foods[foods.length-1];foods.pop();if(s.p){blip();gainXP(f.v*mul)}}
   else if(dd<er){const k=Math.min(dd,pull*dt)/dd;f.x-=dx*k;f.y-=dy*k}}
- for(let i=pus.length-1;i>=0;i--){const p=pus[i];if(Math.abs(p.x-s.x)<r+26&&Math.abs(p.y-s.y)<r+26&&Math.hypot(p.x-s.x,p.y-s.y)<r+26){pus.splice(i,1);applyPU(s,p.t)}}
+ for(let i=pus.length-1;i>=0;i--){const p=pus[i];if(Math.abs(p.x-s.x)<r+42&&Math.abs(p.y-s.y)<r+42&&Math.hypot(p.x-s.x,p.y-s.y)<r+42){pus.splice(i,1);applyPU(s,p.t)}}
 }
 function collide(){
  for(const a of snakes){if(!a.alive||a.shield>0||a.fx.schild>0)continue;const ra=rad(a);
@@ -654,9 +654,9 @@ function render(){
  drawBorder(wd,[x0,x1,y0,y1],tm);
  for(const f of foods){if(f.x<x0||f.x>x1||f.y<y0||f.y>y1)continue;const sz=f.r*(1+Math.sin(f.ph)*.13)*4.6;
   ctx.drawImage(foodSpr(f.c),f.x-sz/2,f.y-sz/2,sz,sz)}
- for(const p of pus){if(p.x<x0||p.x>x1||p.y<y0||p.y>y1)continue;const by=p.y+Math.sin(p.ph)*5,sz=78;
+ for(const p of pus){if(p.x<x0||p.x>x1||p.y<y0||p.y>y1)continue;const by=p.y+Math.sin(p.ph)*7,sz=130*(1+Math.sin(p.ph*.8)*.06);
   ctx.drawImage(puSpr(p.t),p.x-sz/2,by-sz/2,sz,sz);
-  ctx.setLineDash([5,9]);ctx.lineDashOffset=-p.ph*8;ctx.strokeStyle=rgba(p.t.col,.85);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(p.x,by,33,0,TAU);ctx.stroke();ctx.setLineDash([])}
+  ctx.setLineDash([5,9]);ctx.lineDashOffset=-p.ph*8;ctx.strokeStyle=rgba(p.t.col,.85);ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,by,56,0,TAU);ctx.stroke();ctx.setLineDash([])}
  const vis=snakes.filter(s=>{const bl=s.segs.length*rad(s)*.5+40;return s.x>x0-bl&&s.x<x1+bl&&s.y>y0-bl&&s.y<y1+bl}).sort((a,b)=>a.p-b.p||a.mass-b.mass);
  vis.forEach(drawSnake);
  if(lvBurst){const age=tm-lvBurst.t0;if(age>1.5)lvBurst=null;else{const p=player&&player.alive?player:lvBurst;
@@ -668,7 +668,7 @@ function render(){
 function drawMini(){
  const m=mini.width,c=m/2,k=(m/2-4)/R;mctx.clearRect(0,0,m,m);
  mctx.fillStyle='rgba(255,255,255,.12)';mctx.beginPath();mctx.arc(c,c,m/2-4,0,TAU);mctx.fill();
- mctx.fillStyle='#ffffff';for(const p of pus){mctx.fillRect(c+p.x*k-DPR,c+p.y*k-DPR,2*DPR,2*DPR)}
+ mctx.fillStyle='#ffffff';for(const p of pus){mctx.fillRect(c+p.x*k-1.5*DPR,c+p.y*k-1.5*DPR,3*DPR,3*DPR)}
  for(const s of snakes){mctx.fillStyle=s.p?'#ffd60a':s.col[0];mctx.beginPath();mctx.arc(c+s.x*k,c+s.y*k,s.p?4*DPR:Math.max(1.5,rad(s)/8)*DPR,0,TAU);mctx.fill()}
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 16" aria-label="Platz 1"><path d="M2 15V4l5 5 5-8 5 8 5-5v11z" fill="#ffc300" stroke="#7a4a00" stroke-width="1.5" stroke-linejoin="round"/></svg>';
