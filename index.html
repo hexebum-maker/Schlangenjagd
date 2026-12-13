@@ -536,6 +536,8 @@ const wl=$('worlds');
 wl.innerHTML=WL.map((w,i)=>`<button data-i="${i}" style="background-image:url(img/${w.id}.webp),url(${genTile(w,128).toDataURL()})"><span>${w.name}</span></button>`).join('');
 /* Knete-Böden aus ComfyUI: 1024-px-Kachel deckt IMS×T Welteinheiten ab */
 const IMS=1;
+/* Kamera-Abstand: kleiner = weiter herausgezoomt, mehr Spielfläche sichtbar */
+const ZOOM=.7;
 function imgTile(w){const im=img(w.id);if(!ready(im))return null;if(!w._it){const c=mkCv(1024),t=c.getContext('2d');t.filter='saturate(.9) brightness(.93)';t.drawImage(im,0,0,1024,1024);w._it=c}return w._it}
 let glowS=2;
 function applyTile(i){const w=WL[i],it=imgTile(w);
@@ -704,6 +706,7 @@ function frame(t){
  let tx=cam.x,ty=cam.y,tz=Math.max(.55,Math.min(1,Math.min(W,H)/720));
  if(player&&player.alive){tx=player.x;ty=player.y;tz*=Math.max(.6,1.12-(rad(player)-11)*.025)}
  else if(state==='menu'&&snakes.length){camT+=dt*.08;tx=Math.cos(camT)*600;ty=Math.sin(camT*1.3)*500}
+ tz*=ZOOM;
  const k=Math.min(1,dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;cam.z+=(tz-cam.z)*Math.min(1,dt*2);
  partsStep(dt);render();
  if(state!=='menu'){hudT-=dt;if(hudT<=0){hudT=.2;drawBoard();drawMini();drawFx()}}
